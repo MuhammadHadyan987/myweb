@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Web Tool Ryan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Header & Navigation */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 5%;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Home Page */
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 3rem;
+            opacity: 0.95;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1.2rem 2.5rem;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-secondary:hover {
+            background: white;
+            color: #667eea;
+            transform: translateY(-3px);
+        }
+
+        /* Tools Page */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .tool-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .tool-card h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .tool-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .tool-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* About Page */
+        .about-content {
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+
+        .about-content h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+        }
+
+        .about-content p {
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 1rem;
+        }
+
+        /* Chat Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chat-container {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            height: 70vh;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h3 {
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            background: #f5f5f5;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 0.8rem 1.2rem;
+            border-radius: 15px;
+            word-wrap: break-word;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .chat-input-area {
+            padding: 1.5rem;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.8rem 1.2rem;
+            border: 2px solid #eee;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+
+        .send-btn {
+            padding: 0.8rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Game Canvas */
+        .game-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+
+        #gameCanvas {
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            display: block;
+            margin: 1rem auto;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 1rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .page-title {
+            color: white;
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .chat-container {
+                width: 95%;
+                height: 80vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <nav>
+            <div class="logo">Ryan Tools</div>
+            <ul class="nav-links">
+                <li><a href="#" class="nav-link active" data-page="home">Beranda</a></li>
+                <li><a href="#" class="nav-link" data-page="tools">Tools</a></li>
+                <li><a href="#" class="nav-link" data-page="about">About</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- Home Page -->
+        <div id="home" class="page active">
+            <div class="hero">
+                <h1>Selamat Datang di Ryan Tools</h1>
+                <p>Platform all-in-one untuk kebutuhan digital Anda</p>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="openGame()">🎮 Mini Games</button>
+                    <button class="btn btn-secondary" onclick="openChat()">💬 Chat With Bot</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tools Page -->
+        <div id="tools" class="page">
+            <h2 class="page-title">Tools & Generators</h2>
+            <div class="tools-grid">
+                <div class="tool-card">
+                    <div class="tool-icon">📥</div>
+                    <h3>Video Downloader</h3>
+                    <p>Download video dari berbagai platform dengan mudah dan cepat. Mendukung berbagai resolusi dan format.</p>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">🎬</div>
+                    <h3>Video Generator</h3>
+                    <p>Buat video berkualitas tinggi dengan AI. Masukkan deskripsi dan biarkan AI membuat video untuk Anda.</p>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">🖼️</div>
+                    <h3>Image Generator</h3>
+                    <p>Generate gambar unik menggunakan AI. Cukup deskripsikan gambar yang Anda inginkan.</p>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">📝</div>
+                    <h3>Text Generator</h3>
+                    <p>Buat konten teks berkualitas dengan bantuan AI. Cocok untuk artikel, deskripsi, dan lainnya.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Page -->
+        <div id="about" class="page">
+            <h2 class="page-title">Tentang Ryan Tools</h2>
+            <div class="about-content">
+                <h2>Tentang Kami</h2>
+                <p>Ryan Tools adalah platform web yang menyediakan berbagai tools dan generator berbasis AI untuk memudahkan pekerjaan digital Anda. Kami berkomitmen untuk memberikan pengalaman terbaik dengan interface yang user-friendly dan fitur-fitur yang powerful.</p>
+                
+                <h2>Fitur Unggulan</h2>
+                <p>Platform kami menawarkan berbagai fitur seperti Video Downloader untuk mengunduh video dari berbagai platform, Video Generator dan Image Generator berbasis AI untuk membuat konten visual yang menarik, serta Text Generator untuk membantu Anda membuat konten tulisan berkualitas.</p>
+                
+                <h2>Kenapa Memilih Ryan Tools?</h2>
+                <p>Kami mengutamakan kemudahan penggunaan, kecepatan proses, dan kualitas hasil. Semua tools dirancang dengan antarmuka yang intuitif sehingga siapa saja dapat menggunakannya dengan mudah. Plus, kami juga menyediakan chatbot AI dan mini games untuk hiburan Anda!</p>
+                
+                <h2>Kontak</h2>
+                <p>Untuk pertanyaan, saran, atau kerjasama, silakan hubungi kami melalui email atau media sosial kami.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Modal -->
+    <div id="chatModal" class="modal">
+        <div class="chat-container">
+            <div class="chat-header">
+    <h3>💬 Chat dengan Bot</h3>
+    <div style="display:flex; gap:10px; align-items:center;">
+        <button class="call-btn" onclick="startVoiceChat()">☎️</button>
+        <button class="close-btn" onclick="closeChat()">×</button>
+    </div>
+        </div>
+
+        <style>
+        .call-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+        .call-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        </style>
+
+        <script>
+        function startVoiceChat() {
+            alert("Fitur interaksi suara sedang dikembangkan 🎤");
+            // Contoh lanjutan (bisa ditambahkan nanti):
+            // - Gunakan Web Speech API untuk speech-to-text
+            // - Kirim hasil teks ke fungsi sendMessage()
+            // - Gunakan speechSynthesis untuk membalas dengan suara
+        }
+        </script>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="message-content">
+                        Halo! Saya adalah bot assistant Ryan Tools. Ada yang bisa saya bantu?
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Ketik pesan Anda...">
+                <button class="send-btn" onclick="sendMessage()">Kirim</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Modal -->
+    <div id="gameModal" class="modal">
+        <div class="game-container">
+            <h2>🎮 Game Impel</h2>
+            <p>Gunakan tombol panah atau WASD untuk menggerakkan kotak biru. Hindari kotak merah!</p>
+            <canvas id="gameCanvas" width="400" height="400"></canvas>
+            <div class="game-info">
+                <div>Skor: <span id="score">0</span></div>
+                <div>Level: <span id="level">1</span></div>
+            </div>
+            <button class="btn btn-secondary" style="margin-top: 1rem;" onclick="closeGame()">Tutup Game</button>
+        </div>
+    </div>
+
+    <script>
+        // Navigation
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetPage = link.getAttribute('data-page');
+
+                navLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+
+                pages.forEach(page => page.classList.remove('active'));
+                document.getElementById(targetPage).classList.add('active');
+            });
+        });
+
+        // Chat Functions
+        function openChat() {
+            document.getElementById('chatModal').classList.add('active');
+        }
+
+        function closeChat() {
+            document.getElementById('chatModal').classList.remove('active');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                const messagesDiv = document.getElementById('chatMessages');
+                
+                // Add user message
+                const userMsg = document.createElement('div');
+                userMsg.className = 'message user';
+                userMsg.innerHTML = `<div class="message-content">${message}</div>`;
+                messagesDiv.appendChild(userMsg);
+                
+                input.value = '';
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                
+                // Simulate bot response
+                setTimeout(() => {
+                    const botMsg = document.createElement('div');
+                    botMsg.className = 'message bot';
+                    botMsg.innerHTML = `<div class="message-content">Terima kasih atas pesan Anda! Ini adalah template bot. Fungsi bot akan ditambahkan nanti.</div>`;
+                    messagesDiv.appendChild(botMsg);
+                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                }, 1000);
+            }
+        }
+
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Game Functions
+        let gameRunning = false;
+        let score = 0;
+        let level = 1;
+        let player, enemies, canvas, ctx;
+
+        function openGame() {
+            document.getElementById('gameModal').classList.add('active');
+            startGame();
+        }
+
+        function closeGame() {
+            document.getElementById('gameModal').classList.remove('active');
+            gameRunning = false;
+        }
+
+        function startGame() {
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            
+            score = 0;
+            level = 1;
+            gameRunning = true;
+            
+            player = {
+                x: 200,
+                y: 200,
+                size: 20,
+                speed: 3,
+                dx: 0,
+                dy: 0
+            };
+            
+            enemies = [];
+            for (let i = 0; i < 3; i++) {
+                enemies.push(createEnemy());
+            }
+            
+            document.addEventListener('keydown', keyDown);
+            document.addEventListener('keyup', keyUp);
+            
+            gameLoop();
+        }
+
+        function createEnemy() {
+            return {
+                x: Math.random() * (canvas.width - 30),
+                y: Math.random() * (canvas.height - 30),
+                size: 20,
+                dx: (Math.random() - 0.5) * 2,
+                dy: (Math.random() - 0.5) * 2
+            };
+        }
+
+        function keyDown(e) {
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                player.dx = player.speed;
+            } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                player.dx = -player.speed;
+            } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                player.dy = -player.speed;
+            } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+                player.dy = player.speed;
+            }
+        }
+
+        function keyUp(e) {
+            if (
+                e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' ||
+                e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A'
+            ) {
+                player.dx = 0;
+            }
+            
+            if (
+                e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' ||
+                e.key === 'ArrowDown' || e.key === 's' || e.key === 'S'
+            ) {
+                player.dy = 0;
+            }
+        }
+
+        function drawPlayer() {
+            ctx.fillStyle = '#667eea';
+            ctx.fillRect(player.x, player.y, player.size, player.size);
+        }
+
+        function drawEnemies() {
+            ctx.fillStyle = '#ff6b6b';
+            enemies.forEach(enemy => {
+                ctx.fillRect(enemy.x, enemy.y, enemy.size, enemy.size);
+            });
+        }
+
+        function updatePlayer() {
+            player.x += player.dx;
+            player.y += player.dy;
+            
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.size > canvas.width) player.x = canvas.width - player.size;
+            if (player.y < 0) player.y = 0;
+            if (player.y + player.size > canvas.height) player.y = canvas.height - player.size;
+        }
+
+        function updateEnemies() {
+            enemies.forEach(enemy => {
+                enemy.x += enemy.dx;
+                enemy.y += enemy.dy;
+                
+                if (enemy.x < 0 || enemy.x + enemy.size > canvas.width) {
+                    enemy.dx = -enemy.dx;
+                }
+                if (enemy.y < 0 || enemy.y + enemy.size > canvas.height) {
+                    enemy.dy = -enemy.dy;
+                }
+            });
+        }
+
+        function checkCollision() {
+            for (let enemy of enemies) {
+                if (
+                    player.x < enemy.x + enemy.size &&
+                    player.x + player.size > enemy.x &&
+                    player.y < enemy.y + enemy.size &&
+                    player.y + player.size > enemy.y
+                ) {
+                    gameRunning = false;
+                    alert(`Game Over! Skor Akhir: ${score}`);
+                    closeGame();
+                    return;
+                }
+            }
+        }
+
+        function updateScore() {
+            score++;
+            document.getElementById('score').textContent = score;
+            
+            if (score % 100 === 0) {
+                level++;
+                document.getElementById('level').textContent = level;
+                enemies.push(createEnemy());
+            }
+        }
+
+        function gameLoop() {
+            if (!gameRunning) return;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            drawPlayer();
+            drawEnemies();
+            
+            updatePlayer();
+            updateEnemies();
+            checkCollision();
+            updateScore();
+            
+            requestAnimationFrame(gameLoop);
+        }
+    </script>
+</body>
+</html>

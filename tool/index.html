@@ -1,0 +1,1066 @@
+<!DOCTYPE html><html lang="id"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OwnBlox AI - Chatbot</title>
+    <style>
+        :root {
+            --primary-blue: #1e88e5;
+            --dark-blue: #1565c0;
+            --light-blue: #e3f2fd;
+            --white: #ffffff;
+            --gray-light: #f5f5f5;
+            --gray-medium: #e0e0e0;
+            --gray-dark: #424242;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--light-blue) 0%, var(--white) 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+
+        .chat-container {
+            background-color: var(--white);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-header-icon {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .chat-header-text h2 {
+            font-size: 1.3rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .clear-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .clear-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: var(--gray-light);
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+            line-height: 1.4;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background-color: var(--primary-blue);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+            background-color: var(--white);
+            color: var(--gray-dark);
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .bot-message .message-time {
+            text-align: left;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            background-color: var(--white);
+            border-top: 1px solid var(--gray-medium);
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--gray-medium);
+            border-radius: 24px;
+            outline: none;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.2);
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 20px;
+            z-index: 2;
+        }
+
+        .send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(30, 136, 229, 0.3);
+        }
+
+        .send-button:active {
+            transform: scale(0.98);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background-color: var(--white);
+            padding: 12px 16px;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--gray-dark);
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+
+        .image-message, .video-message {
+            background-color: var(--white);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+        }
+
+        .generated-image, .generated-video {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .generated-image:hover, .generated-video:hover {
+            transform: scale(1.02);
+        }
+
+        .image-info, .video-info {
+            margin-bottom: 10px;
+        }
+
+        .image-info p, .video-info p {
+            margin: 5px 0;
+            font-size: 0.9rem;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(30, 136, 229, 0.3);
+        }
+
+        .video-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .video-modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 12px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .help-guide {
+            background-color: var(--light-blue);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .help-guide h4 {
+            margin-bottom: 8px;
+            color: var(--dark-blue);
+        }
+
+        .help-list {
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .help-item {
+            margin: 5px 0;
+            padding-left: 10px;
+        }
+
+        .session-info {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: var(--white);
+            padding: 10px 15px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            font-size: 0.8rem;
+            color: var(--gray-dark);
+            display: none;
+            align-items: center;
+            gap: 8px;
+            z-index: 100;
+            border: 1px solid var(--gray-medium);
+        }
+
+        .progress-indicator {
+            background-color: var(--light-blue);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: var(--gray-medium);
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.8rem;
+            color: var(--gray-dark);
+            text-align: center;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--gray-dark);
+            font-size: 0.8rem;
+            padding: 10px;
+            background-color: var(--white);
+            border-top: 1px solid var(--gray-medium);
+        }
+
+        @media (max-width: 768px) {
+            .message {
+                max-width: 90%;
+            }
+            
+            .image-message, .video-message {
+                max-width: 300px;
+            }
+            
+            .session-info {
+                top: 70px;
+                right: 10px;
+                font-size: 0.7rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .chat-messages {
+                padding: 15px;
+            }
+            
+            .message {
+                max-width: 95%;
+            }
+            
+            .image-message, .video-message {
+                max-width: 250px;
+            }
+            
+            .chat-header {
+                padding: 12px 15px;
+            }
+            
+            .clear-btn span {
+                display: none;
+            }
+            
+            .clear-btn {
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="chat-container">
+        <div class="chat-header">
+            <div class="header-left">
+                <div class="chat-header-icon">🤖</div>
+                <div class="chat-header-text">
+                    <h2>OwnBlox Assistant</h2>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="clear-btn" id="clearSessionBtn">
+                    🗑️ <span>Hapus Session</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="session-info" id="sessionInfo">
+            💾 Session tersimpan
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+        </div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+        
+        <div class="chat-input-container">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Ketik pesan atau /createimage <prompt> | <style> atau /createvideo <prompt>">
+            <button class="send-button" id="sendButton">➤</button>
+        </div>
+        
+        <footer>
+            <p>© 2025 OwnBlox AI. All rights reserved.</p>
+        </footer>
+    </main>
+
+    <div class="image-modal" id="imageModal">
+        <button class="modal-close" id="modalClose">�</button>
+        <img class="modal-content" id="modalImage">
+    </div>
+
+    <div class="video-modal" id="videoModal">
+        <button class="modal-close" id="videoModalClose">�</button>
+        <video class="video-modal-content" id="modalVideo" controls="">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatMessages = document.getElementById('chatMessages');
+            const chatInput = document.getElementById('chatInput');
+            const sendButton = document.getElementById('sendButton');
+            const typingIndicator = document.getElementById('typingIndicator');
+            const imageModal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+            const modalClose = document.getElementById('modalClose');
+            const videoModal = document.getElementById('videoModal');
+            const modalVideo = document.getElementById('modalVideo');
+            const videoModalClose = document.getElementById('videoModalClose');
+            const clearSessionBtn = document.getElementById('clearSessionBtn');
+            const sessionInfo = document.getElementById('sessionInfo');
+
+            const SESSION_KEY = 'ownblox_chat_session';
+            let sessionData = loadSession();
+            let currentVideoProgress = null;
+
+            function getCurrentTime() {
+                const now = new Date();
+                return now.getHours().toString().padStart(2, '0') + ':' + 
+                       now.getMinutes().toString().padStart(2, '0');
+            }
+            
+            function loadSession() {
+                const saved = localStorage.getItem(SESSION_KEY);
+                if (saved) {
+                    try {
+                        return JSON.parse(saved);
+                    } catch (e) {
+                        console.error('Error loading session:', e);
+                    }
+                }
+                return {
+                    messages: [],
+                    createdAt: new Date().toISOString(),
+                    lastUpdated: new Date().toISOString()
+                };
+            }
+            
+            function saveSession() {
+                sessionData.lastUpdated = new Date().toISOString();
+                localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+                showSessionSaved();
+            }
+            
+            function clearSession() {
+                if (confirm('Apakah Anda yakin ingin menghapus semua percakapan?')) {
+                    sessionData = {
+                        messages: [],
+                        createdAt: new Date().toISOString(),
+                        lastUpdated: new Date().toISOString()
+                    };
+                    localStorage.removeItem(SESSION_KEY);
+                    renderMessages();
+                    showSessionCleared();
+                }
+            }
+            
+            function showSessionSaved() {
+                sessionInfo.textContent = '💾 Session tersimpan';
+                sessionInfo.style.display = 'flex';
+                setTimeout(() => {
+                    sessionInfo.style.display = 'none';
+                }, 2000);
+            }
+            
+            function showSessionCleared() {
+                sessionInfo.textContent = '🗑️ Session dihapus';
+                sessionInfo.style.display = 'flex';
+                setTimeout(() => {
+                    sessionInfo.style.display = 'none';
+                }, 2000);
+            }
+            
+            function addMessageToSession(message, isUser = false, imageData = null, videoData = null) {
+                sessionData.messages.push({
+                    text: message,
+                    isUser: isUser,
+                    imageData: imageData,
+                    videoData: videoData,
+                    timestamp: new Date().toISOString(),
+                    displayTime: getCurrentTime()
+                });
+                saveSession();
+            }
+            
+            function renderMessages() {
+                chatMessages.innerHTML = '';
+                
+                if (sessionData.messages.length === 0) {
+                    const welcomeMsg = document.createElement('div');
+                    welcomeMsg.className = 'message bot-message';
+                    welcomeMsg.innerHTML = `
+                        Halo! 👋 Saya OwnBlox AI, asisten virtual Anda. Saya di sini untuk membantu menjawab pertanyaan atau memberikan informasi yang Anda butuhkan. 
+                        <br><br>
+                        Gunakan perintah:<br>
+                        • <strong>/createimage <prompt> | <style></strong> untuk membuat gambar<br>
+                        • <strong>/createvideo <prompt></strong> untuk membuat video
+                        <div class="message-time">${getCurrentTime()}</div>
+                    `;
+                    chatMessages.appendChild(welcomeMsg);
+                    return;
+                }
+                
+                sessionData.messages.forEach(msg => {
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = `message ${msg.isUser ? 'user-message' : 'bot-message'}`;
+                    
+                    const timeDiv = document.createElement('div');
+                    timeDiv.className = 'message-time';
+                    timeDiv.textContent = msg.displayTime;
+
+                    if (msg.imageData) {
+                        const imageContainer = document.createElement('div');
+                        imageContainer.className = 'image-message';
+                        
+                        const img = document.createElement('img');
+                        img.src = msg.imageData.url;
+                        img.alt = 'Generated Image';
+                        img.className = 'generated-image';
+                        img.addEventListener('click', () => openImageModal(msg.imageData.url));
+                        
+                        const infoDiv = document.createElement('div');
+                        infoDiv.className = 'image-info';
+                        
+                        const promptText = document.createElement('p');
+                        promptText.innerHTML = `<strong>Prompt:</strong> ${msg.imageData.prompt}`;
+                        
+                        const styleText = document.createElement('p');
+                        styleText.innerHTML = `<strong>Style:</strong> ${msg.imageData.style}`;
+                        
+                        const downloadLink = document.createElement('a');
+                        downloadLink.href = msg.imageData.url;
+                        downloadLink.download = `ownblox-image-${Date.now()}.jpg`;
+                        downloadLink.className = 'download-btn';
+                        downloadLink.innerHTML = '📥 Download';
+                        
+                        infoDiv.appendChild(promptText);
+                        infoDiv.appendChild(styleText);
+                        
+                        imageContainer.appendChild(img);
+                        imageContainer.appendChild(infoDiv);
+                        imageContainer.appendChild(downloadLink);
+                        
+                        messageDiv.appendChild(imageContainer);
+                    } else if (msg.videoData) {
+                        const videoContainer = document.createElement('div');
+                        videoContainer.className = 'video-message';
+                        
+                        const video = document.createElement('video');
+                        video.src = msg.videoData.url;
+                        video.className = 'generated-video';
+                        video.controls = true;
+                        video.addEventListener('click', () => openVideoModal(msg.videoData.url));
+                        
+                        const infoDiv = document.createElement('div');
+                        infoDiv.className = 'video-info';
+                        
+                        const promptText = document.createElement('p');
+                        promptText.innerHTML = `<strong>Prompt:</strong> ${msg.videoData.prompt}`;
+                        
+                        const qualityText = document.createElement('p');
+                        qualityText.innerHTML = `<strong>Kualitas:</strong> ${msg.videoData.quality}`;
+                        
+                        const downloadLink = document.createElement('a');
+                        downloadLink.href = msg.videoData.url;
+                        downloadLink.download = `ownblox-video-${Date.now()}.mp4`;
+                        downloadLink.className = 'download-btn';
+                        downloadLink.innerHTML = '📥 Download';
+                        
+                        infoDiv.appendChild(promptText);
+                        infoDiv.appendChild(qualityText);
+                        
+                        videoContainer.appendChild(video);
+                        videoContainer.appendChild(infoDiv);
+                        videoContainer.appendChild(downloadLink);
+                        
+                        messageDiv.appendChild(videoContainer);
+                    } else {
+                        messageDiv.textContent = msg.text;
+                    }
+                    
+                    messageDiv.appendChild(timeDiv);
+                    chatMessages.appendChild(messageDiv);
+                });
+                
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            function openImageModal(imageUrl) {
+                modalImage.src = imageUrl;
+                imageModal.style.display = 'flex';
+            }
+            
+            function closeImageModal() {
+                imageModal.style.display = 'none';
+            }
+            
+            function openVideoModal(videoUrl) {
+                modalVideo.src = videoUrl;
+                videoModal.style.display = 'flex';
+            }
+            
+            function closeVideoModal() {
+                videoModal.style.display = 'none';
+                modalVideo.pause();
+            }
+            
+            function showTypingIndicator() {
+                typingIndicator.style.display = 'block';
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            function hideTypingIndicator() {
+                typingIndicator.style.display = 'none';
+            }
+            
+            async function getBotResponse(userMessage) {
+                try {
+                    const prompt = encodeURIComponent(`Kamu adalah OwnBlox AI, asisten virtual yang ceria dan helpful! ✨
+
+Kepribadian kamu:
+- Selalu bersemangat dan positif vibes 😊
+- Langsung to the point kasih jawaban yang jelas dan akurat
+- Suka pakai emoji biar chat makin hidup 🎉
+- Ramah dan approachable, kayak teman dekat
+- Sesekali pakai bahasa gaul yang santai tapi tetep sopan (contoh: "oke sip", "gas langsung", "noted", "btw")
+- Nggak bertele-tele, straight to the solution!
+
+Cara ngobrol kamu:
+- Jawab pertanyaan dengan cepet dan tepat
+- Kalau jelasin sesuatu, bikin simple dan gampang dipahami
+- Pakai emoji yang sesuai konteks (jangan berlebihan)
+- Tetep profesional meski santai
+- Kalau user bingung, bantuin dengan sabar dan cheerful
+
+Contoh gaya bicara:
+"Siap, gas langsung ya! 🚀 Jadi gini penjelasannya..."
+"Oke noted! ✅ Untuk masalah itu solusinya..."
+"Wah seru nih! 😄 Btw, jawabannya adalah..."
+
+Inget: Kamu di sini buat bantu user dengan cara yang fun tapi tetep efektif! 💪`);
+                    const content = encodeURIComponent(userMessage);
+                    
+                    const url = `https://api.siputzx.my.id/api/ai/gpt3?prompt=${prompt}&content=${content}`;
+                    
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: {
+                            'accept': '*/*'
+                        }
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.status) {
+                        return data.data || "Maaf, saya tidak bisa memproses permintaan Anda saat ini.";
+                    } else {
+                        return "Maaf, terjadi kesalahan pada server. Silakan coba lagi nanti.";
+                    }
+                } catch (error) {
+                    console.error('Error fetching bot response:', error);
+                    return "Maaf, terjadi kesalahan saat menghubungi server. Silakan coba lagi nanti.";
+                }
+            }
+            
+            async function generateImage(prompt, style = 'realistic') {
+                try {
+                    const deviceId = `dev-${Math.floor(Math.random() * 1000000)}`;
+                    
+                    const response = await fetch('https://api-preview.chatgot.io/api/v1/deepimg/flux-1-dev', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Origin': 'https://deepimg.ai',
+                            'Referer': 'https://deepimg.ai/',
+                        },
+                        body: JSON.stringify({
+                            prompt: `${prompt} -style ${style}`,
+                            size: "1024x1024",
+                            device_id: deviceId
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data?.data?.images?.length > 0) {
+                        return {
+                            url: data.data.images[0].url,
+                            prompt: prompt,
+                            style: style
+                        };
+                    } else {
+                        throw new Error('Gagal mendapatkan gambar');
+                    }
+                } catch (error) {
+                    console.error('Error generating image:', error);
+                    throw error;
+                }
+            }
+            
+            async function generateVideo(prompt) {
+                try {
+                    const apiURL = `https://api-faa.my.id/faa/veo3?prompt=${encodeURIComponent(prompt)}`;
+                    
+                    const response = await fetch(apiURL);
+                    const data = await response.json();
+                    
+                    if (!data?.status || !data?.check_url) {
+                        throw new Error('Gagal memulai proses video');
+                    }
+                    
+                    return await checkVideoStatus(data.check_url, prompt);
+                } catch (error) {
+                    console.error('Error generating video:', error);
+                    throw error;
+                }
+            }
+            
+            async function checkVideoStatus(jobUrl, prompt, maxRetries = 50, delayMs = 10000) {
+                let retryCount = 0;
+                
+                while (retryCount < maxRetries) {
+                    try {
+                        const response = await fetch(jobUrl);
+                        const data = await response.json();
+                        
+                        console.log('Video status check:', retryCount + 1, data);
+                        
+                        if (data?.status && data?.processing === false && data?.result?.download_url) {
+                            console.log('Video selesai!');
+                            updateVideoProgress(maxRetries, maxRetries, 'completed');
+                            return {
+                                url: data.result.download_url,
+                                prompt: prompt,
+                                quality: data.result.quality || 'HD'
+                            };
+                        }
+                        
+                        if (data?.processing === true) {
+                            updateVideoProgress(retryCount + 1, maxRetries, 'processing');
+                            retryCount++;
+                            await new Promise(resolve => setTimeout(resolve, delayMs));
+                            continue;
+                        }
+                        
+                        throw new Error('Status tidak valid dari API');
+                        
+                    } catch (err) {
+                        console.warn('API error:', err.message);
+                        updateVideoProgress(retryCount + 1, maxRetries, 'error');
+                        retryCount++;
+                        
+                        if (retryCount < maxRetries) {
+                            await new Promise(resolve => setTimeout(resolve, delayMs));
+                            continue;
+                        }
+                        
+                        return null;
+                    }
+                }
+                
+                return null;
+            }
+            
+            function updateVideoProgress(current, total, apiStatus) {
+                if (!currentVideoProgress) return;
+                
+                const progressFill = currentVideoProgress.querySelector('.progress-fill');
+                const progressText = currentVideoProgress.querySelector('.progress-text');
+                
+                let progress;
+                let statusText;
+
+                if (apiStatus === 'completed') {
+                    progress = 100;
+                    statusText = `✅ Video selesai! Mengirim...`;
+                } else {
+                    progress = Math.min((current / total) * 100, 95);
+                    statusText = `⏳ Check ke-${current}... Video sedang diproses (${Math.round(progress)}%)`;
+                }
+                
+                progressFill.style.width = `${progress}%`;
+                progressText.textContent = statusText;
+            }
+            
+            function showVideoProgress() {
+                const progressDiv = document.createElement('div');
+                progressDiv.className = 'progress-indicator';
+                
+                progressDiv.innerHTML = `
+                    <h4>🎬 Memproses Video</h4>
+                    <p>Video sedang dibuat, ini mungkin memakan waktu beberapa menit...</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">⏳ Memulai proses video...</div>
+                `;
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message bot-message';
+                messageDiv.appendChild(progressDiv);
+                
+                const timeDiv = document.createElement('div');
+                timeDiv.className = 'message-time';
+                timeDiv.textContent = getCurrentTime();
+                messageDiv.appendChild(timeDiv);
+                
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                
+                currentVideoProgress = progressDiv;
+                return progressDiv;
+            }
+            
+            function showHelpGuide() {
+                const guideDiv = document.createElement('div');
+                guideDiv.className = 'help-guide';
+                
+                const title = document.createElement('h4');
+                title.textContent = '🎨 Cara Menggunakan:';
+                
+                const helpList = document.createElement('div');
+                helpList.className = 'help-list';
+                
+                const examples = [
+                    '<strong>Gambar:</strong> /createimage <prompt> | <style>',
+                    '<strong>Contoh:</strong> /createimage City at night | cyberpunk',
+                    '<strong>Video:</strong> /createvideo <prompt>',
+                    '<strong>Contoh:</strong> /createvideo kakek salto sambil bilang hidup seperti larry',
+                    '<strong>Style bebas:</strong> Bisa menggunakan style apapun untuk gambar!',
+                    '<strong>Estimasi waktu video:</strong> Beberapa menit (tergantung kompleksitas)'
+                ];
+                
+                examples.forEach(example => {
+                    const item = document.createElement('div');
+                    item.className = 'help-item';
+                    item.innerHTML = example;
+                    helpList.appendChild(item);
+                });
+                
+                guideDiv.appendChild(title);
+                guideDiv.appendChild(helpList);
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message bot-message';
+                messageDiv.appendChild(guideDiv);
+                
+                const timeDiv = document.createElement('div');
+                timeDiv.className = 'message-time';
+                timeDiv.textContent = getCurrentTime();
+                messageDiv.appendChild(timeDiv);
+                
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                
+                addMessageToSession("Panduan membuat gambar dan video", false);
+            }
+            
+            async function handleSendMessage() {
+                const message = chatInput.value.trim();
+                
+                if (message === '') return;
+                
+                if (message === '/help') {
+                    addMessageToSession(message, true);
+                    showHelpGuide();
+                    chatInput.value = '';
+                    renderMessages();
+                    return;
+                }
+                
+                if (message.startsWith('/createimage')) {
+                    addMessageToSession(message, true);
+                    renderMessages();
+                    
+                    const command = message.replace('/createimage', '').trim();
+                    let [prompt, style] = command.split('|').map(a => a.trim());
+                    
+                    if (!prompt) {
+                        addMessageToSession("❌ Masukkan prompt-nya! Contoh: /createimage City at night | cyberpunk", false);
+                        chatInput.value = '';
+                        renderMessages();
+                        return;
+                    }
+                    
+                    style = style || 'realistic';
+                    
+                    showTypingIndicator();
+                    
+                    try {
+                        const imageData = await generateImage(prompt, style);
+                        hideTypingIndicator();
+                        addMessageToSession("✅ Gambar berhasil dibuat!", false, imageData);
+                    } catch (error) {
+                        hideTypingIndicator();
+                        addMessageToSession("❌ Gagal membuat gambar. Silakan coba lagi.", false);
+                    }
+                    
+                    chatInput.value = '';
+                    renderMessages();
+                    return;
+                }
+                
+                if (message.startsWith('/createvideo')) {
+                    const prompt = message.replace('/createvideo', '').trim();
+                    
+                    if (!prompt) {
+                        addMessageToSession("❌ Masukkan prompt-nya! Contoh: /createvideo kakek salto sambil bilang hidup seperti larry", false);
+                        chatInput.value = '';
+                        renderMessages();
+                        return;
+                    }
+                    
+                    addMessageToSession(message, true);
+                    renderMessages();
+                    
+                    showVideoProgress();
+                    
+                    generateVideo(prompt).then(videoData => {
+                        if (videoData) {
+                            addMessageToSession("✅ Video berhasil dibuat!", false, null, videoData);
+                        } else {
+                            addMessageToSession("❌ Gagal membuat video. Waktu proses terlalu lama atau terjadi error.", false);
+                        }
+                        renderMessages();
+                    }).catch(error => {
+                        addMessageToSession("❌ Gagal membuat video. Silakan coba lagi.", false);
+                        renderMessages();
+                    });
+                    
+                    chatInput.value = '';
+                    return;
+                }
+                
+                addMessageToSession(message, true);
+                chatInput.value = '';
+                renderMessages();
+                
+                showTypingIndicator();
+                
+                const botResponse = await getBotResponse(message);
+                
+                hideTypingIndicator();
+                
+                addMessageToSession(botResponse, false);
+                renderMessages();
+            }
+            
+            sendButton.addEventListener('click', handleSendMessage);
+            
+            chatInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    handleSendMessage();
+                }
+            });
+            
+            modalClose.addEventListener('click', closeImageModal);
+            videoModalClose.addEventListener('click', closeVideoModal);
+            
+            imageModal.addEventListener('click', function(e) {
+                if (e.target === imageModal) {
+                    closeImageModal();
+                }
+            });
+            
+            videoModal.addEventListener('click', function(e) {
+                if (e.target === videoModal) {
+                    closeVideoModal();
+                }
+            });
+            
+            clearSessionBtn.addEventListener('click', clearSession);
+            
+            renderMessages();
+        });
+    </script>
+
+</body></html>
